@@ -22,6 +22,8 @@ Attribute VB_Exposed = False
 '<codelib>
 '  <file>api/winapi/WinApiShellTools.cls</file>
 '  <license>_codelib/license.bas</license>
+'  <example>_examples/api/winapi/WinApiShellTools_Example.bas</example>
+'  <description>Opens files and URLs with the associated application (ShellExecute), runs programs as administrator, opens a new mail (mailto), starts a program and waits until it ends; class version of modWinAPI.bas</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -129,7 +131,7 @@ Private Declare Sub Sleep Lib "kernel32" (ByVal DwMilliseconds As Long)
 '---------------------------------------------------------------------------------------
 
 '---------------------------------------------------------------------------------------
-' Function: ShellExecuteOpenFile
+' Function: Execute
 '---------------------------------------------------------------------------------------
 '
 ' Open file with ShellExecute
@@ -246,7 +248,7 @@ End Function
 ' Function: LaunchAppSynchronous
 '---------------------------------------------------------------------------------------
 '
-' Anwnedung Synchron ausführen
+' Run application synchronously
 '
 ' Parameters:
 '     ExecutablePathAndName   - Executable file
@@ -257,7 +259,7 @@ End Function
 '     Boolean
 '
 ' Remarks:
-'     Code hält so lange an, bis die gestartete Anwendung beendet wurde.
+'     Code execution waits until the started application has been closed.
 '
 '---------------------------------------------------------------------------------------
 Public Function LaunchAppSynchronous(ByVal ExecutablePathAndName As String, _
