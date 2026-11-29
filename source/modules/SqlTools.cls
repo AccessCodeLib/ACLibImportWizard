@@ -32,6 +32,8 @@ Attribute VB_Exposed = False
 '  <replace>data/SqlTools.bas</replace>
 '  <test>_test/data/SqlToolsTests.cls</test>
 '  <test>_test/data/SqlToolsBuildCriteriaTests.cls</test>
+'  <description>Converts values to SQL literals (text, number, date, boolean) for DAO or T-SQL and builds criteria safely</description>
+'  <example>_examples/data/SqlTools_BuildCriteria_Examples.bas</example>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -188,6 +190,14 @@ End Function
 '
 ' Create a new instance
 '
+' Parameters:
+'     NewSqlDateFormat          - Output string format for date values
+'     NewSqlBooleanTrueString   - Output string for boolean value True
+'     NewSqlWildCardString      - Wildcard string (e.g. * .. DAO, % .. T-SQL)
+'
+' Returns:
+'     SqlTools
+'
 '---------------------------------------------------------------------------------------
 Public Function NewInstance(ByVal NewSqlDateFormat As String, _
                             ByVal NewSqlBooleanTrueString As String, _
@@ -213,10 +223,10 @@ End Function
 ' Config sql text output format for specific sql dialect
 '
 ' Parameters:
-'
-'     SqlDateFormat - output string format for date values
-'     SqlBooleanTrueString - output string format for boolean values
-'     SqlWildCardString - wildcard string (e.g. * .. dao, % .. T-SQL)
+'     UseDialect                - SQL dialect (SQL_DAO, SQL_TSQL, SQL_Custom)
+'     NewSqlDateFormat          - Output string format for date values
+'     NewSqlBooleanTrueString   - Output string for boolean value True
+'     NewSqlWildCardString      - Wildcard string (e.g. * .. DAO, % .. T-SQL)
 '
 '---------------------------------------------------------------------------------------
 Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, _
@@ -389,11 +399,13 @@ End Property
 ' Create SQL criteria string
 '
 ' Parameters:
-'     FieldName            - Field name in the data source to be filtered
-'     RelationalOperator   - Relational operator (=, <=, etc.)
-'     FilterValue          - Filter value (can be a single value or an array of values)
-'     FilterValue2         - Optional 2nd filter value (for Between)
-'     IgnoreValue          - The value for which no filter condition is to be created. (Array transfer of values possible)
+'     FieldName              - Field name in the data source to be filtered
+'     FieldDataType          - Data type of the field (SqlFieldDataType)
+'     RelationalOperator     - Relational operator (=, <=, etc.)
+'     FilterValue            - Filter value (can be a single value or an array of values)
+'     FilterValue2           - Optional 2nd filter value (for Between)
+'     IgnoreValue            - The value for which no filter condition is to be created. (Array transfer of values possible)
+'     DisableIgnoreNullValue - True: Null is not ignored as filter value (creates "Is Null" criteria)
 '
 ' Returns:
 '     SQL criteria string
@@ -496,6 +508,7 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
    End If
 
    If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
+
       If SqlWildCardString <> "*" Then
          If InStr(1, FilterValue, "*") > 0 Then
             FilterValue = Replace(FilterValue, "[*]", "@@@|||STAR|||@@@")
@@ -503,6 +516,22 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
             FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "*")
          End If
       End If
+
+      If ((RelationalOperator And SQL_Add_WildCardPrefix) = 0) _
+             And ((RelationalOperator And SQL_Add_WildCardSuffix) = 0) Then
+
+         FilterValue = Replace(FilterValue, "[" & SqlWildCardString & "]", "@@@|||STAR|||@@@")
+         If InStr(1, FilterValue, SqlWildCardString) = 0 Then
+            RelationalOperator = RelationalOperator - SQL_Like
+            RelationalOperator = RelationalOperator Or SQL_Equal
+            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", SqlWildCardString)
+         Else
+            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "[" & SqlWildCardString & "]")
+         End If
+
+      End If
+
+
    End If
 
    If (RelationalOperator And SQL_Add_WildCardSuffix) = SQL_Add_WildCardSuffix Then
@@ -592,8 +621,8 @@ End Function
 '     String
 '
 ' Example:
-'        strSQL = "select ... from tabelle where Feld = " & TextToSqlText("ab'cd")
-'     => strSQL = "select ... from tabelle where Feld = 'ab''cd'"
+'        strSQL = "select ... from TableName where FieldName = " & TextToSqlText("ab'cd")
+'     => strSQL = "select ... from TableName where FieldName = 'ab''cd'"
 '
 '---------------------------------------------------------------------------------------
 Public Function TextToSqlText(ByVal Value As Variant, _
@@ -661,7 +690,6 @@ End Function
 '
 ' Parameters:
 '     Value          - Value to convert
-'     FormatString   - Date format (depends on DBMS!)
 '
 ' Returns:
 '     String

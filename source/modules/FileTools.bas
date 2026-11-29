@@ -16,6 +16,7 @@ Attribute VB_Description = "Funktionen für Dateioperationen"
 '  <file>file/FileTools.bas</file>
 '  <license>_codelib/license.bas</license>
 '  <test>_test/file/FileToolsTests.cls</test>
+'  <description>File and folder functions: file/folder selection dialogs, temp path and temp file names, path handling (UNC, relative/absolute paths, file name, extension), create folders, existence checks, zip files, open files with the associated application</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -26,12 +27,12 @@ Option Private Module
 #If USELOCALIZATION_DE = 1 Then
 Private Const SELECTBOX_FILE_DIALOG_TITLE As String = "Datei auswählen"
 Private Const SELECTBOX_FOLDER_DIALOG_TITLE As String = "Ordner auswählen"
-Private Const SELECTBOX_OPENTITLE As String = "auswählen"
+Private Const SELECTBOX_OPENTITLE As String = "Auswählen"
 Private Const FILTERSTRING_ALL_FILES As String = "Alle Dateien (*.*)"
 #Else
 Private Const SELECTBOX_FILE_DIALOG_TITLE As String = "Select file"
 Private Const SELECTBOX_FOLDER_DIALOG_TITLE As String = "Select folder"
-Private Const SELECTBOX_OPENTITLE As String = "auswählen"
+Private Const SELECTBOX_OPENTITLE As String = "Select"
 Private Const FILTERSTRING_ALL_FILES As String = "All Files (*.*)"
 #End If
 
@@ -42,8 +43,6 @@ Private Const SE_ERR_NOTFOUND As Long = 2
 Private Const SE_ERR_NOASSOC  As Long = 31
 
 Private Const VbaErrNo_FileNotFound As Long = 53
-
-#If VBA7 Then
 
 Private Declare PtrSafe Function WNetGetConnection Lib "mpr.dll" Alias "WNetGetConnectionA" ( _
          ByVal lpszLocalName As String, ByVal lpszRemoteName As String, cbRemoteName As Long) As Long
@@ -66,30 +65,6 @@ Private Declare PtrSafe Function API_ShellExecuteA Lib "shell32.dll" Alias "Shel
          ByVal lpDirectory As String, _
          ByVal nShowCmd As Long) As Long
 
-#Else
-
-Private Declare Function WNetGetConnection Lib "mpr.dll" Alias "WNetGetConnectionA" ( _
-         ByVal lpszLocalName As String, ByVal lpszRemoteName As String, cbRemoteName As Long) As Long
-
-Private Declare Function API_GetTempPath Lib "kernel32" Alias "GetTempPathA" ( _
-         ByVal nBufferLength As Long, _
-         ByVal lpBuffer As String) As Long
-
-Private Declare Function API_GetTempFilename Lib "kernel32" Alias "GetTempFileNameA" ( _
-         ByVal lpszPath As String, _
-         ByVal lpPrefixString As String, _
-         ByVal wUnique As Long, _
-         ByVal lpTempFileName As String) As Long
-
-Private Declare Function API_ShellExecuteA Lib "shell32.dll" Alias "ShellExecuteA" ( _
-         ByVal Hwnd As Long, _
-         ByVal lOperation As String, _
-         ByVal lpFile As String, _
-         ByVal lpParameters As String, _
-         ByVal lpDirectory As String, _
-         ByVal nShowCmd As Long) As Long
-
-#End If
 
 '---------------------------------------------------------------------------------------
 ' Function: SelectFile
@@ -98,11 +73,11 @@ Private Declare Function API_ShellExecuteA Lib "shell32.dll" Alias "ShellExecute
 ' Select file using dialogue
 '
 ' Parameters:
-'     InitDir        - Initial Folder
-'     DlgTitle       - Title of dialogue
-'     FilterString   - Filter settings - Example: "(*.*)" oder "All (*.*)|text files (*.txt)|Images (*.png;*.jpg;*.gif)
-'     MultiSelect    - Multi-selection
-'     ViewMode       - View mode (0: Detail view, 1: Preview, 2: Properties, 3: List, 4: Thumbnail, 5: Large symbols, 6: Small symbols)
+'     InitialDir         - Initial folder
+'     DlgTitle           - Title of dialogue
+'     FilterString       - Filter settings - Example: "(*.*)" or "All (*.*)|text files (*.txt)|Images (*.png;*.jpg;*.gif)
+'     MultiSelectEnabled - Multi-selection
+'     ViewMode           - View mode (0: Detail view, 1: Preview, 2: Properties, 3: List, 4: Thumbnail, 5: Large symbols, 6: Small symbols)
 '
 ' Returns:
 '     String   - in case of multiple selection, the files are separated by chr(9))
@@ -125,11 +100,11 @@ End Function
 ' Folder selection dialogue
 '
 ' Parameters:
-'     InitDir        - Initial Folder
-'     DlgTitle       - Title of dialogue
-'     FilterString   - Filter settings, Default:*
-'     MultiSelect    - Multi-selection
-'     ViewMode       - View mode (0: Detail view, 1: Preview, 2: Properties, 3: List, 4: Thumbnail, 5: Large symbols, 6: Small symbols)
+'     InitialDir         - Initial folder
+'     DlgTitle           - Title of dialogue
+'     FilterString       - Filter settings, Default: *
+'     MultiSelectEnabled - Multi-selection
+'     ViewMode           - View mode (0: Detail view, 1: Preview, 2: Properties, 3: List, 4: Thumbnail, 5: Large symbols, 6: Small symbols)
 '
 ' Returns:
 '     String   - in case of multiple selection, folders are separated by chr(9))
@@ -155,6 +130,7 @@ Private Function WizHook_GetFileName( _
                            Optional ByVal ViewMode As Long = -1, _
                            Optional ByVal SelectFolderFlag As Boolean = False, _
                            Optional ByVal AppName As String) As String
+
 
 'Summary of WizHook.GetFileName parameters: http://www.team-moeller.de/?Tipps_und_Tricks:Wizhook-Objekt:GetFileName
 'View  0: Detailansicht
@@ -269,9 +245,9 @@ End Property
 ' Generate temporary file name
 '
 ' Parameters:
-'     PathToUse
-'     FilePrefix
-'     FileExtension
+'     PathToUse     - (optional) Folder for the file (Default: Temp folder)
+'     FilePrefix    - (optional) Prefix of the file name
+'     FileExtension - (optional) File extension
 '
 ' Returns:
 '     String
@@ -356,7 +332,7 @@ End Function
 ' Extract file name from complete path specification
 '
 ' Parameters:
-'     FullPath">File name incl. directory
+'     FullPath - File name incl. directory
 '
 ' Returns:
 '     String
@@ -589,8 +565,8 @@ End Function
 ' Creates a complete path specification from relative path specification and "base directory".
 '
 ' Parameters:
-'     RelativPath">relative path
-'     BaseDir">Base directory
+'     RelativPath - Relative path
+'     BaseDir     - Base directory
 '
 ' Returns:
 '     String
@@ -646,9 +622,10 @@ End Function
 ' Creates a relative path from the complete path specification and source directory
 '
 ' Parameters:
-'     FullPath       - Full path specification
-'     BaseDir        - Base directory
-'     RelativePrefix - Add ".\" as relative path identifier
+'     FullPath               - Full path specification
+'     BaseDir                - Base directory
+'     EnableRelativePrefix   - Add ".\" as relative path identifier
+'     DisableDecreaseBaseDir - True: do not go up the base directory (no "..\" in result)
 '
 ' Returns:
 '     String
@@ -752,7 +729,7 @@ Public Sub AddToZipFile(ByVal ZipFile As String, ByVal FullFileName As String)
    End If
 
    With CreateObject("Shell.Application")
-      .NameSpace(ZipFile & "").CopyHere FullFileName & ""
+      .Namespace(ZipFile & "").CopyHere FullFileName & ""
    End With
 
 End Sub
@@ -774,8 +751,8 @@ End Sub
 Public Function ExtractFromZipFile(ByVal ZipFile As String, ByVal Destination As String) As String
 
    With CreateObject("Shell.Application")
-      .NameSpace(Destination & "").CopyHere .NameSpace(ZipFile & "").Items
-      ExtractFromZipFile = .NameSpace(ZipFile & "").Items.Item(0).Name
+      .Namespace(Destination & "").CopyHere .Namespace(ZipFile & "").Items
+      ExtractFromZipFile = .Namespace(ZipFile & "").Items.Item(0).Name
    End With
 
 End Function
@@ -842,7 +819,9 @@ End Function
 ' Open file with API ShellExecute
 '
 ' Parameters:
-'     FileName - File path or file name
+'     FilePath                        - File path or file name
+'     ReadOnlyMode                    - (optional) not used yet
+'     DefaultFileFolderIfFileNameOnly - (optional) Folder used if FilePath contains no folder
 '
 ' Returns:
 '     Boolean
@@ -909,7 +888,7 @@ End Function
 ' Open folder with API ShellExecute
 '
 ' Parameters:
-'     FilePath - folder path or file name
+'     FolderPath - Folder path or file name
 '
 ' Returns:
 '     Boolean
