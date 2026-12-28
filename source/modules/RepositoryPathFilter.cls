@@ -35,7 +35,7 @@ Private Const ExtensionSeparator As String = ";"
 Private Const ExtensionDot As String = "."
 Private Const EntryTypeFolder As String = "tree"
 
-Private m_Extensions As Scripting.Dictionary
+Private m_Extensions As Object
 
 Private Sub Class_Initialize()
    Set m_Extensions = ParseExtensionList(DefaultExtensionList)
@@ -51,15 +51,15 @@ End Function
 
 ' Returns a new Scripting.Dictionary (same format as GitHubTreeEntryParser.ParseRecursiveTree) with the
 ' visible files and the folders that contain at least one visible file; the order is kept.
-Public Function RemoveHiddenEntries(ByVal Entries As Scripting.Dictionary) As Scripting.Dictionary
+Public Function RemoveHiddenEntries(ByVal Entries As Object) As Object
 
-   Dim VisibleFolders As Scripting.Dictionary
-   Dim Result As Scripting.Dictionary
+   Dim VisibleFolders As Object
+   Dim Result As Object
    Dim EntryPath As Variant
 
    Set VisibleFolders = CollectFoldersOfVisibleFiles(Entries)
 
-   Set Result = New Scripting.Dictionary
+   Set Result = CreateObject("Scripting.Dictionary")
    Result.CompareMode = Entries.CompareMode
 
    For Each EntryPath In Entries.Keys
@@ -73,7 +73,7 @@ Public Function RemoveHiddenEntries(ByVal Entries As Scripting.Dictionary) As Sc
 End Function
 
 Private Function IsVisibleEntry(ByVal EntryPath As String, ByVal EntryType As String, _
-                                ByVal VisibleFolders As Scripting.Dictionary) As Boolean
+                                ByVal VisibleFolders As Object) As Boolean
 
    If IsFolderType(EntryType) Then
       IsVisibleEntry = VisibleFolders.Exists(EntryPath)
@@ -87,13 +87,13 @@ Private Function IsFolderType(ByVal EntryType As String) As Boolean
    IsFolderType = (StrComp(EntryType, EntryTypeFolder, vbTextCompare) = 0)
 End Function
 
-Private Function CollectFoldersOfVisibleFiles(ByVal Entries As Scripting.Dictionary) As Scripting.Dictionary
+Private Function CollectFoldersOfVisibleFiles(ByVal Entries As Object) As Object
 
-   Dim Folders As Scripting.Dictionary
+   Dim Folders As Object
    Dim EntryPath As Variant
 
-   Set Folders = New Scripting.Dictionary
-   Folders.CompareMode = TextCompare
+   Set Folders = CreateObject("Scripting.Dictionary")
+   Folders.CompareMode = vbTextCompare
 
    For Each EntryPath In Entries.Keys
       If Not IsFolderType(CStr(Entries.Item(EntryPath))) Then
@@ -105,7 +105,7 @@ Private Function CollectFoldersOfVisibleFiles(ByVal Entries As Scripting.Diction
 
 End Function
 
-Private Sub AddParentFolders(ByVal FilePath As String, ByVal Folders As Scripting.Dictionary)
+Private Sub AddParentFolders(ByVal FilePath As String, ByVal Folders As Object)
 
    Dim SeparatorPos As Long
 
@@ -162,14 +162,14 @@ Private Function GetExtension(ByVal EntryPath As String) As String
 
 End Function
 
-Private Function ParseExtensionList(ByVal ExtensionList As String) As Scripting.Dictionary
+Private Function ParseExtensionList(ByVal ExtensionList As String) As Object
 
-   Dim Extensions As Scripting.Dictionary
+   Dim Extensions As Object
    Dim Parts() As String
    Dim Index As Long
 
-   Set Extensions = New Scripting.Dictionary
-   Extensions.CompareMode = TextCompare
+   Set Extensions = CreateObject("Scripting.Dictionary")
+   Extensions.CompareMode = vbTextCompare
 
    Parts = Split(ExtensionList, ExtensionSeparator)
 

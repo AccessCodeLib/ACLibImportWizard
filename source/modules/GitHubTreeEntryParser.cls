@@ -50,9 +50,9 @@ Private m_JsonLength As Long
 Private m_Position As Long
 
 ' Returns Scripting.Dictionary: key = full path ("data/SqlTools.cls"), value = "tree" or "blob", in response order.
-Public Function ParseRecursiveTree(ByVal JsonString As String) As Scripting.Dictionary
+Public Function ParseRecursiveTree(ByVal JsonString As String) As Object
 
-   Dim Entries As Scripting.Dictionary
+   Dim Entries As Object
    Dim IsTruncated As Boolean
    Dim MemberName As String
 
@@ -95,11 +95,11 @@ Private Sub BeginParse(ByVal JsonString As String)
    m_Position = 1
 End Sub
 
-Private Function ReadTreeEntries() As Scripting.Dictionary
+Private Function ReadTreeEntries() As Object
 
-   Dim Entries As Scripting.Dictionary
+   Dim Entries As Object
 
-   Set Entries = New Scripting.Dictionary
+   Set Entries = CreateObject("Scripting.Dictionary")
 
    ReadExpectedChar "["
    If Not TryReadChar("]") Then
@@ -113,7 +113,7 @@ Private Function ReadTreeEntries() As Scripting.Dictionary
 
 End Function
 
-Private Sub ReadTreeEntry(ByVal Entries As Scripting.Dictionary)
+Private Sub ReadTreeEntry(ByVal Entries As Object)
 
    Dim MemberName As String
    Dim EntryPath As String

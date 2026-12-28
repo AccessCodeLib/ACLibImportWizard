@@ -38,7 +38,7 @@ Public Sub ParseRecursiveTree_CompactResponse_ReturnsEntriesInOrder()
                    Entry("data/SqlTools.cls", "blob") & "," & _
                    Entry("README.md", "blob"))
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Assert.That Result.Count, Iz.EqualTo(3)
@@ -86,7 +86,7 @@ Public Sub ParseRecursiveTree_FormattedResponse_ReturnsEntriesInOrder()
           "  ""truncated"": false" & vbCrLf & _
           "}"
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Assert.That Result.Count, Iz.EqualTo(3)
@@ -129,7 +129,7 @@ End Sub
 
 Public Sub ParseRecursiveTree_EmptyTreeArray_ReturnsEmptyDictionary()
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Response(vbNullString))
 
    Assert.That Result.Count, Iz.EqualTo(0)
@@ -145,7 +145,7 @@ Public Sub ParseRecursiveTree_CommitEntry_IsSkipped()
                    Entry("submodule", "commit") & "," & _
                    Entry("README.md", "blob"))
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Assert.That KeyList(Result), Iz.EqualTo("data|README.md")
@@ -163,7 +163,7 @@ Public Sub ParseRecursiveTree_EscapedPath_IsDecoded()
    Dim ExpectedKey As String
    ExpectedKey = "a" & ChrW(&HE4) & ChrW(&HE4) & "/b""c"
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Response(Entry(JsonPath, "blob")))
 
    Assert.That Result.Count, Iz.EqualTo(1)
@@ -187,7 +187,7 @@ Public Sub ParseRecursiveTree_1000Entries_ParsesInUnderOneSecond()
    Dim StartTime As Single
    StartTime = Timer
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Dim ElapsedSeconds As Single
@@ -206,7 +206,7 @@ Public Sub ParseRecursiveTree_TypeBeforePath_IsAssignedCorrectly()
    Json = Response("{""type"":""tree"",""path"":""data"",""sha"":""" & EntrySha & """}," & _
                    "{""sha"":""" & EntrySha & """,""type"":""blob"",""path"":""data/x.cls""}")
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Assert.That Result.Count, Iz.EqualTo(2)
@@ -225,7 +225,7 @@ Public Sub ParseRecursiveTree_ValuesEqualToKeywords_AreNotMistakenForKeys()
                    Entry("tree/path.txt", "blob") & "," & _
                    Entry("a\\b", "blob"))
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Assert.That Result.Count, Iz.EqualTo(4)
@@ -269,7 +269,7 @@ Public Sub ParseRecursiveTree_UnknownNestedFields_AreSkipped()
                    """list"":[""p"",""q""],""type"":""tree"",""n"":null,""f"":false}," & _
                    Entry("README.md", "blob"))
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Json)
 
    Assert.That KeyList(Result), Iz.EqualTo("data|README.md")
@@ -313,7 +313,7 @@ Public Sub ParseRecursiveTree_UnicodeEscapeUpperCaseHex_IsDecoded()
    Dim JsonPath As String
    JsonPath = "\" & "u00C4"
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Parser.ParseRecursiveTree(Response(Entry(JsonPath, "blob")))
 
    Assert.That Result.Count, Iz.EqualTo(1)
@@ -334,7 +334,7 @@ Private Function Response(ByVal Entries As String, Optional ByVal Truncated As S
               """tree"":[" & Entries & "],""truncated"":" & Truncated & "}"
 End Function
 
-Private Function KeyList(ByVal Entries As Scripting.Dictionary) As String
+Private Function KeyList(ByVal Entries As Object) As String
 
    Dim Result As String
    Dim Key As Variant

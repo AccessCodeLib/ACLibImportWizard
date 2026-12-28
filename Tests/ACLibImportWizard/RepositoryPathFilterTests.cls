@@ -57,8 +57,8 @@ End Sub
 
 Public Sub RemoveHiddenEntries_MixedEntries_KeepsVisibleFilesAndTheirFolders()
 
-   Dim Entries As Scripting.Dictionary
-   Set Entries = New Scripting.Dictionary
+   Dim Entries As Object
+   Set Entries = CreateObject("Scripting.Dictionary")
    Entries.Add ".github", "tree"
    Entries.Add ".github/workflows", "tree"
    Entries.Add ".github/workflows/x.yml", "blob"
@@ -72,7 +72,7 @@ Public Sub RemoveHiddenEntries_MixedEntries_KeepsVisibleFilesAndTheirFolders()
    Entries.Add "_packages", "tree"
    Entries.Add "_packages/Template.package", "blob"
 
-   Dim Result As Scripting.Dictionary
+   Dim Result As Object
    Set Result = m_Filter.RemoveHiddenEntries(Entries)
 
    Assert.That KeyList(Result), Iz.EqualTo("data|data/SqlTools.cls|_packages|_packages/Template.package")
@@ -84,8 +84,8 @@ End Sub
 
 Public Sub RemoveHiddenEntries_FolderWithoutVisibleFile_IsRemoved()
 
-   Dim Entries As Scripting.Dictionary
-   Set Entries = New Scripting.Dictionary
+   Dim Entries As Object
+   Set Entries = CreateObject("Scripting.Dictionary")
    Entries.Add "empty", "tree"
    Entries.Add "docs", "tree"
    Entries.Add "docs/README.md", "blob"
@@ -100,8 +100,8 @@ End Sub
 
 Public Sub RemoveHiddenEntries_VisibleFileDeepInside_KeepsAllParentFolders()
 
-   Dim Entries As Scripting.Dictionary
-   Set Entries = New Scripting.Dictionary
+   Dim Entries As Object
+   Set Entries = CreateObject("Scripting.Dictionary")
    Entries.Add "a", "tree"
    Entries.Add "a/b", "tree"
    Entries.Add "a/b/c", "tree"
@@ -116,8 +116,8 @@ End Sub
 
 Public Sub RemoveHiddenEntries_FolderPathInOtherCase_IsStillKept()
 
-   Dim Entries As Scripting.Dictionary
-   Set Entries = New Scripting.Dictionary
+   Dim Entries As Object
+   Set Entries = CreateObject("Scripting.Dictionary")
    Entries.Add "Data", "tree"
    Entries.Add "data/A.cls", "blob"
 
@@ -127,8 +127,8 @@ End Sub
 
 Public Sub RemoveHiddenEntries_GithubIsFile_IsRemoved()
 
-   Dim Entries As Scripting.Dictionary
-   Set Entries = New Scripting.Dictionary
+   Dim Entries As Object
+   Set Entries = CreateObject("Scripting.Dictionary")
    Entries.Add ".github", "blob"
    Entries.Add "src", "tree"
    Entries.Add "src/a.cls", "blob"
@@ -139,8 +139,8 @@ End Sub
 
 Public Sub RemoveHiddenEntries_FolderNamedLikeCodeFile_IsRemovedWithoutVisibleFile()
 
-   Dim Entries As Scripting.Dictionary
-   Set Entries = New Scripting.Dictionary
+   Dim Entries As Object
+   Set Entries = CreateObject("Scripting.Dictionary")
    Entries.Add "x.cls", "tree"
    Entries.Add "x.cls/readme.md", "blob"
 
@@ -149,10 +149,10 @@ Public Sub RemoveHiddenEntries_FolderNamedLikeCodeFile_IsRemovedWithoutVisibleFi
 End Sub
 
 Public Sub RemoveHiddenEntries_NoEntries_ReturnsEmpty()
-   Assert.That m_Filter.RemoveHiddenEntries(New Scripting.Dictionary).Count, Iz.EqualTo(0)
+   Assert.That m_Filter.RemoveHiddenEntries(CreateObject("Scripting.Dictionary")).Count, Iz.EqualTo(0)
 End Sub
 
-Private Function KeyList(ByVal Entries As Scripting.Dictionary) As String
+Private Function KeyList(ByVal Entries As Object) As String
 
    Dim Result As String
    Dim Key As Variant

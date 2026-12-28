@@ -11,10 +11,6 @@
     "DAO": {
       "GUID": "{4AC9E1DA-5BAD-4AC7-86E3-24F4CDCECA28}",
       "Version": "12.0"
-    },
-    "Scripting": {
-      "GUID": "{420B2830-E718-11CF-893D-00A0C9054228}",
-      "Version": "1.0"
     }
   }
 }
