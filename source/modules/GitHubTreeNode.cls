@@ -13,19 +13,19 @@ Option Explicit
 Private Const GitHubApiTreesUrl As String = "https://api.github.com/repos/{owner}/{repo}/git/trees/{SHA}"
 Private Const GitHubApiRecursiveTreeQuery As String = "?recursive=1"
 
-Private m_Properties As Dictionary
-Private m_Nodes As Dictionary
+Private m_Properties As Object
+Private m_Nodes As Object
 
 Private Sub Class_Initialize()
-   Set m_Properties = New Dictionary
-   Set m_Nodes = New Dictionary
+   Set m_Properties = CreateObject("Scripting.Dictionary")
+   Set m_Nodes = CreateObject("Scripting.Dictionary")
 End Sub
 
-Public Property Get Properties() As Dictionary
+Public Property Get Properties() As Object
    Set Properties = m_Properties
 End Property
 
-Public Property Get Nodes() As Dictionary
+Public Property Get Nodes() As Object
    Set Nodes = m_Nodes
 End Property
 

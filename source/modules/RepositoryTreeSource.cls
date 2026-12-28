@@ -32,7 +32,7 @@ Public Function ReadAllItems() As Collection
    Set ReadAllItems = CreateItems(ReadTreeEntries())
 End Function
 
-Private Function ReadTreeEntries() As Scripting.Dictionary
+Private Function ReadTreeEntries() As Object
 
    Dim JsonString As String
 
@@ -40,7 +40,7 @@ Private Function ReadTreeEntries() As Scripting.Dictionary
       JsonString = .ReadRecursiveTreeJson(BranchPlaceholder)
    End With
 
-   Dim Entries As Scripting.Dictionary
+   Dim Entries As Object
 
    With New GitHubTreeEntryParser
       Set Entries = .ParseRecursiveTree(JsonString)
@@ -52,7 +52,7 @@ Private Function ReadTreeEntries() As Scripting.Dictionary
 
 End Function
 
-Private Function CreateItems(ByVal Entries As Scripting.Dictionary) As Collection
+Private Function CreateItems(ByVal Entries As Object) As Collection
 
    Dim Items As Collection
    Dim Item As RepositoryTreeItem

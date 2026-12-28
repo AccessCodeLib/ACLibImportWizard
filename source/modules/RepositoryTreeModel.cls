@@ -37,7 +37,7 @@ Private Const PathSeparator As String = "/"
 Private m_HiddenPathParts() As String
 
 Private m_IsInitialized As Boolean
-Private m_Items As Scripting.Dictionary   ' Key => RepositoryTreeItem
+Private m_Items As Object   ' Key => RepositoryTreeItem
 Private m_RootKeys As Collection          ' keys of the root items in source order
 Private m_FilterText As String
 
@@ -49,12 +49,12 @@ End Sub
 Public Sub Initialize(ByVal Source As RepositoryTreeSource)
 
    Dim SourceItems As Collection
-   Dim NewItems As Scripting.Dictionary
+   Dim NewItems As Object
    Dim NewRootKeys As Collection
 
    Set SourceItems = Source.ReadAllItems()
 
-   Set NewItems = New Scripting.Dictionary
+   Set NewItems = CreateObject("Scripting.Dictionary")
    Set NewRootKeys = New Collection
    BuildTree SourceItems, NewItems, NewRootKeys
 
@@ -66,7 +66,7 @@ Public Sub Initialize(ByVal Source As RepositoryTreeSource)
 End Sub
 
 Private Sub BuildTree(ByVal SourceItems As Collection, _
-                      ByVal Items As Scripting.Dictionary, ByVal RootKeys As Collection)
+                      ByVal Items As Object, ByVal RootKeys As Collection)
 ' The source delivers parents before their children (GitHub tree order).
 ' Own item instances: a second Initialize always starts with a fresh state.
 
