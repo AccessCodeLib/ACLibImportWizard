@@ -28,6 +28,8 @@ Attribute VB_Exposed = False
 Option Compare Database
 Option Explicit
 
+#Const ScriptingEarlyBinding = 0
+
 Private Const GitHubContentBaseUrl As String = "https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
 Private Const GitHubApiBaseUrl As String = "https://api.github.com/repos/{owner}/{repo}/"
 
@@ -47,7 +49,7 @@ Private Declare Function URLDownloadToFile Lib "urlmon" Alias "URLDownloadToFile
 #End If
 
 '---------------------------------------------------------------------------------------
-' Property: GitHubAuthorizationubAuthToken
+' Property: GitHubApiAuthorizationToken
 '---------------------------------------------------------------------------------------
 Public Property Get GitHubApiAuthorizationToken() As String
    GitHubApiAuthorizationToken = m_GitHubApiAuthorizationToken
@@ -329,13 +331,20 @@ End Function
 
 Sub NormalizeDownloadFile(ByVal InputFile As String)
 
+#If ScriptingEarlyBinding Then
    Dim TextStreamIn As Scripting.TextStream, TextStreamOut As Scripting.TextStream
+#Else
+   Const ForReading As Long = 1
+   Const ForWriting As Long = 2
+   Const TristateUseDefault As Long = -2
+   Dim TextStreamIn As Object, TextStreamOut As Object
+#End If
    Dim TempFile As String
    Dim TextLine As String
 
    TempFile = InputFile & ".temp"
 
-   With New Scripting.FileSystemObject
+   With CreateObject("Scripting.FileSystemObject")
 
       Set TextStreamIn = .OpenTextFile(InputFile, ForReading, False)
       Set TextStreamOut = .OpenTextFile(TempFile, ForWriting, True, TristateUseDefault)

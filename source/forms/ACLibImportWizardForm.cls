@@ -81,7 +81,7 @@ Public Sub SetFormCaption()
 
 End Sub
 
-Private Sub BindTextbox(ByRef TextBoxRef As Textbox, Optional ByVal BaseFolderPath As String = vbNullString)
+Private Sub BindTextbox(ByRef TextBoxRef As TextBox, Optional ByVal BaseFolderPath As String = vbNullString)
 
    'Late binding so that ApplicationHandler_DirTextbox class does not have to exist.
    Dim DirTextbox As Object ' = ApplicationHandler_DirTextbox
@@ -93,7 +93,7 @@ On Error GoTo HandleErr
 
    'bind textbox
    If Not (DirTextbox Is Nothing) Then
-      Set DirTextbox.Textbox = TextBoxRef
+      Set DirTextbox.TextBox = TextBoxRef
       DirTextbox.BaseFolderPath = BaseFolderPath
    End If
 

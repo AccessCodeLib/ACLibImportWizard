@@ -13,15 +13,16 @@ Attribute VB_Exposed = False
 '
 ' ShortcutMenu via Win API
 '
+' Remarks:
+' +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+'| Adapted variant from API example by Jörg Ostendorp of AEK10
+' +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+'
 ' Author:
 '     Josef Poetzl
 '
-' @todo Clean up code and create doc
-'
 ' Remarks:
-'+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-' | Adapted variant from API example by Jörg Ostendorp of AEK10
-'+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+'     TODO: Clean up code and create doc
 '
 '---------------------------------------------------------------------------------------
 
@@ -31,6 +32,7 @@ Attribute VB_Exposed = False
 '  <license>_codelib/license.bas</license>
 '  <use>api/winapi/WinApiLayoutTools.cls</use>
 '  <use>api/winapi/WinApiWindowTools.cls</use>
+'  <description>Shortcut (context) menu for Access forms and controls built with the WinAPI: add menu items, open the menu and return the selected item</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -55,10 +57,10 @@ Private m_Helper As LongPtr 'Auxiliary window handle
 
 Private Type APIMSG
    Hwnd As LongPtr
-   Message As LongPtr
-   wParam As Long
-   lParam As Long
-   Time As LongPtr
+   Message As Long
+   wParam As LongPtr
+   lParam As LongPtr
+   Time As Long
    pt As POINTAPI
 End Type
 
@@ -77,11 +79,16 @@ Private Declare PtrSafe Function CreateWindowEx _
       ByVal hwndParent As LongPtr, _
       ByVal hMenu As LongPtr, _
       ByVal hInstance As LongPtr, _
-      ByRef lpParam As Any) As Long
+      ByRef lpParam As Any) As LongPtr
+
+Private Declare PtrSafe Function DestroyWindow _
+      Lib "user32.dll" ( _
+         ByVal Hwnd As LongPtr _
+      ) As Long
 
 'Standard menu functions
 Private Declare PtrSafe Function CreatePopupMenu _
-      Lib "user32.dll" () As Long
+      Lib "user32.dll" () As LongPtr
 
 Private Declare PtrSafe Function AppendMenu _
       Lib "user32.dll" _
@@ -283,8 +290,15 @@ End Sub
 
 Private Sub Class_Terminate()
 On Error Resume Next
+   DestroyHelperWindow
    Set m_MenuControl = Nothing
    Set m_AccessForm = Nothing
+End Sub
+
+Private Sub DestroyHelperWindow()
+   If m_Helper = 0 Then Exit Sub
+   DestroyWindow m_Helper
+   m_Helper = 0
 End Sub
 
 Public Property Get Object() As WinApiShortcutMenu
@@ -350,6 +364,7 @@ Public Property Set MenuControl(ByRef MnuCtl As Access.Control)
    'Hilfsfenster am Ursprung des Detailbereichs erstellen zur Positionsbestimmung
    'wenn das Formular gescrollt wird
 
+   DestroyHelperWindow
    m_Helper = CreateWindowEx(0, _
                      "Static", _
                      "Helper", _
@@ -384,6 +399,7 @@ End Property
 '     ItemText       - Menu item text
 '     ItemType       - Menu item type
 '     SubMenu        - Number of the assigned submenu
+'     DefaultItem    - (optional) True: menu item is the default item
 '
 '---------------------------------------------------------------------------------------
 Public Sub AddMenuItem(ByVal MenuItemNumber As Long, ByVal ItemText As String, _
@@ -408,11 +424,11 @@ End Sub
 ' Function: OpenMenu
 '---------------------------------------------------------------------------------------
 '
-' Öffnet das Popup-Menü
+' Opens the popup menu
 '
 ' Parameters:
 '     X - desired X position ... can be omitted if Control was specified
-'     X - desired Y-position ... can be omitted if Control was specified
+'     Y - desired Y position ... can be omitted if Control was specified
 '
 ' Returns:
 '     Long - Number of the selected menu item
@@ -455,7 +471,7 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
             If TmpHwnd = 0 Then
                TmpHwnd = CreatePopupMenu
             End If
-            If .ItemType And MF_POPUP = MF_POPUP Then
+            If (.ItemType And MF_POPUP) = MF_POPUP Then
                AppendMenu MenuHwnd, MF_STRING Or MF_POPUP, TmpHwnd, .ItemText
                TmpHwnd = 0
             Else
@@ -519,7 +535,7 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
 
       'Evaluate message
       If Message.Message = WM_COMMAND Then
-         OpenMenu = Message.wParam
+         OpenMenu = CLng(Message.wParam)
       ElseIf Message.Message = WM_MOUSELEAVE Then
          RepeatGetMessage = True
       Else
