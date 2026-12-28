@@ -29,6 +29,10 @@ Attribute VB_Exposed = False
 Option Compare Database
 Option Explicit
 
+' Procedure run in the installed add-in file before it is used/compiled (e.g. to set references)
+Private Const DbPropertyNamePrepareProcedure As String = "AddInPrepareProcedure"
+Private Const ErrNumberItemNotFound As Long = 3265
+
 Private m_AppTitle As String
 Private m_Title As String
 Private m_Author As String
@@ -38,6 +42,7 @@ Private m_Comments As String
 Private m_AddInRegPathName As String
 Private m_AddInRegFilePath As String
 Private m_AddInStartFunction As String
+Private m_PrepareProcedure As String
 
 Private m_InsertRecordset As DAO.Recordset
 
@@ -109,6 +114,14 @@ Public Property Let AddInStartFunction(ByVal NewValue As String)
    m_AddInStartFunction = NewValue
 End Property
 
+Public Property Get PrepareProcedure() As String
+   PrepareProcedure = m_PrepareProcedure
+End Property
+
+Public Property Let PrepareProcedure(ByVal NewValue As String)
+   m_PrepareProcedure = NewValue
+End Property
+
 Public Property Get AddInRegFilePath() As String
    AddInRegFilePath = m_AddInRegFilePath
 End Property
@@ -134,6 +147,7 @@ Private Sub LoadDataFromDatabase()
    Set db = CurrentDb
 
    m_AppTitle = GetDbProperty(db, "AppTitle", vbNullString)
+   m_PrepareProcedure = GetDbProperty(db, DbPropertyNamePrepareProcedure, vbNullString)
 
    If Len(FileName) = 0 Then
       FileName = Replace(CurrentProject.Name, ".accdb", ".accda", , , vbTextCompare)
@@ -236,11 +250,41 @@ Private Sub SaveDataToDatabase()
    Set db = CurrentDb
 
    SetDbProperty db, "AppTitle", m_AppTitle
+   SavePrepareProcedure db
 
    SetDocProperty db, "Title", m_Title
    SetDocProperty db, "Author", m_Author
    SetDocProperty db, "Company", m_Company
    SetDocProperty db, "Comments", m_Comments
+
+End Sub
+
+' DAO cannot create a text property with an empty value, so an empty value removes the property
+Private Sub SavePrepareProcedure(ByVal PropDb As DAO.Database)
+
+   If Len(m_PrepareProcedure) > 0 Then
+      SetDbProperty PropDb, DbPropertyNamePrepareProcedure, m_PrepareProcedure
+   Else
+      RemoveDbProperty PropDb, DbPropertyNamePrepareProcedure
+   End If
+
+End Sub
+
+Private Sub RemoveDbProperty(ByVal PropDb As DAO.Database, ByVal PropertyName As String)
+
+On Error GoTo HandleErr
+
+   PropDb.Properties.Delete PropertyName
+
+ExitHere:
+   Exit Sub
+
+HandleErr:
+   If Err.Number = ErrNumberItemNotFound Then
+      Resume ExitHere
+   End If
+
+   Err.Raise Err.Number, "AddInConfiguration.RemoveDbProperty->" & Err.Source, Err.Description
 
 End Sub
 
